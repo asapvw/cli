@@ -100,6 +100,22 @@ gnb() { # prompt for a branch name, then create it from HEAD and switch to it
     git switch -c "$name"
 }
 
+# qo-product weekly branches and chunk folders; `qw --help`. Docs: qo-product pm/scripts/qo-week.md
+qw() {
+    local script=pm/scripts/qo-week.sh main dir
+    main=$(git worktree list --porcelain 2>/dev/null | head -1)
+    main=${main#worktree }
+    [[ -f "$main/$script" ]] || main="$WINREPOS/qo-product"
+    if [[ "$1" == go ]]; then
+        [[ -n "$2" ]] || { cd "$main"; return }
+        dir=$(cd "$main" && bash "$script" path "$2") && cd "$dir"
+    elif [[ "$PWD/" == "$main"/* ]]; then
+        bash "$main/$script" "$@"
+    else
+        (cd "$main" && bash "$script" "$@")
+    fi
+}
+
 # =========================================================
 # Package updates
 # =========================================================

@@ -14,6 +14,10 @@ export XDG_STATE_HOME="$HOME/.local/state"
 
 export ZDOTDIR="$HOME/.config/zsh"
 
+# Ubuntu's /etc/zsh/zshrc runs its own compinit, which writes .zcompdump files into this repo.
+# .zshrc runs compinit once, with its cache in $XDG_CACHE_HOME.
+skip_global_compinit=1
+
 # ---------- tmux ----------
 export TMUX_CONF="$XDG_CONFIG_HOME/tmux/tmux.conf"
 export TMUX_CONF_LOCAL="$TMUX_CONF.local"

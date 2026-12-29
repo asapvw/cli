@@ -116,6 +116,26 @@ qw() {
     fi
 }
 
+wt() { # jump between git worktrees: `wt` -> picker, `wt cbom` -> matching one, `wt main` -> main folder
+    local root rows pick
+    root=$(git rev-parse --show-toplevel 2>/dev/null) || root="$WINREPOS/qo-product"
+    # one row per worktree: name, branch, path (the first is always the main folder)
+    rows=$(git -C "$root" worktree list --porcelain | awk -v OFS='\t' '
+        /^worktree / { path = substr($0, 10); n = split(path, p, "/"); name = (++i == 1) ? "main" : p[n]; branch = "(detached)" }
+        /^branch /   { branch = substr($0, 19) }
+        /^$/         { print name, branch, path }')
+    [[ -n "$rows" ]] || return 1
+    [[ -n "$1" ]] && pick=$(awk -F'\t' -v q="$1" '$1 == q { print; exit }' <<< "$rows")
+    [[ -n "$pick" ]] || pick=$(fzf --prompt='worktree> ' --query="$1" --select-1 --exit-0 \
+        --delimiter='\t' --with-nth=1,2 --nth=1 --tabstop=28 \
+        --preview='git -C {3} log --oneline --decorate --color=always -15' <<< "$rows")
+    case $? in
+        0)   cd "${pick##*$'\t'}" ;;
+        1)   print -u2 "wt: no worktree matches '$1'"; return 1 ;;
+        *)   return 0 ;; # Esc or Ctrl+C in the picker
+    esac
+}
+
 # =========================================================
 # Package updates
 # =========================================================
